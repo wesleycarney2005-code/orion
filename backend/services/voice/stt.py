@@ -7,7 +7,7 @@ import base64
 from typing import Optional, AsyncGenerator
 from abc import ABC, abstractmethod
 import aiohttp
-from deepgram import DeepgramClient, DeepgramClientOptions, PrerecordedOptions, Source
+from deepgram import AsyncDeepgramClient
 
 
 class STTProvider(ABC):
@@ -34,15 +34,14 @@ class DeepgramSTT(STTProvider):
     
     def __init__(self, api_key: str):
         self.api_key = api_key
-        self.client: Optional[DeepgramClient] = None
+        self.client: Optional[AsyncDeepgramClient] = None
         self._stream_buffer = bytearray()
         self._initialized = False
     
     async def _ensure_client(self):
         if not self._initialized and self.api_key:
             try:
-                config = DeepgramClientOptions(verbose=False)
-                self.client = DeepgramClient(self.api_key, config=config)
+                self.client = AsyncDeepgramClient.from_api_key(self.api_key)
                 self._initialized = True
             except Exception as e:
                 print(f"Failed to initialize Deepgram client: {e}")
